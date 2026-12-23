@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Flunkerrunde Vorschau</title>
+<meta name="claude:search" content="Interaktive Vorschau einer Handy-App für ein Bluff-Brettspiel. Vier simulierte Handys und ein Tablet stehen nebeneinander, man tippt auf jedem mit: beitreten, Sitzordnung, Timer, Antworten schreiben, vorlesen, auflösen. Dunkles Indigo mit Pink, Blau und Hellgrün.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Josefin;src:url(vendor/josefin.woff2) format("woff2");font-weight:100 700}
+@font-face{font-family:Figtree;src:url(vendor/figtree.woff2) format("woff2");font-weight:300 900}
+*{box-sizing:border-box}body{margin:0;background:#3a9fe8;color:#0c1236;font:17px/1.5 Figtree,sans-serif}
+header{padding:28px 24px 8px;max-width:900px}h1{font:700 40px/1.05 Josefin,sans-serif;margin:0 0 8px}p{margin:0;max-width:62ch}
+.row{display:flex;gap:22px;padding:18px 24px 30px;overflow-x:auto;scroll-snap-type:x proximity}
+figure{margin:0;flex:none;scroll-snap-align:center}figcaption{font-weight:700;margin-bottom:8px}
+iframe{display:block;width:360px;height:720px;border:10px solid #0c1236;border-radius:34px;background:#1c1348}
+.tab iframe{width:980px;height:720px}
+</style></head><body>
+<header><h1>So fühlt sich euer Spieleabend an</h1><p>Vier Handys und ein Tablet zum Durchklicken. Tippe auf jedem Handy „Mitspielen“, dann starte das Spiel. Die Handys sprechen hier nur auf dieser Seite miteinander, der QR-Code führt in der Vorschau noch nirgends hin.</p></header>
+<div class="row" id="row"></div>
+<script>
+{
+const names = ['Lea', 'Ben', 'Mia', 'Jonas', 'Tablet'];
+const row = document.getElementById('row');
+try { for (const k of Object.keys(localStorage)) if (/^flunker:(Lea|Ben|Mia|Jonas|Tablet)/.test(k)) localStorage.removeItem(k); } catch { /* egal */ }
+const frames = names.map(n => {
+  const f = document.createElement('figure'), c = document.createElement('figcaption'), i = document.createElement('iframe');
+  c.textContent = n === 'Tablet' ? 'Tablet auf dem Tisch (optional)' : 'Handy von ' + n;
+  if (n === 'Tablet') f.className = 'tab';
+  i.name = 'demo:' + n; i.title = c.textContent; i.src = 'index.html'; f.append(c, i); row.append(f); return i;
+});
+addEventListener('message', e => {
+  if (e.data?.flunker && frames.some(f => f.contentWindow === e.source)) for (const f of frames) f.contentWindow.postMessage(e.data, '*');
+});
+}
+</script></body></html>
